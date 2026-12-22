@@ -49,13 +49,14 @@ document.addEventListener("dblclick",stop,{passive:false});
 }</script>
 <script src="g/index.js"></script>
 <script>{
-const PARTS={"g/index.wasm":["wasm",4,39514754,"application/wasm"],"g/index.pck":["pck",4,50533952,"application/octet-stream"]};
+const PARTS={"g/index.wasm":["application/wasm",39514754,["g/c-cf576e8690486468.wasm","g/c-e8c68ee0bdd2d8d8.wasm","g/c-03276f5f40301f2d.wasm","g/c-d7a591a1cada773d.wasm","g/c-2c3bba510c0aba77.wasm","g/c-ceb6340a2c3e6448.wasm","g/c-7e8f6bac009b6e94.wasm","g/c-f65e41594ed4e0f8.wasm","g/c-7651849ef1fbbeb7.wasm","g/c-b98c299ca20384d1.wasm"]],"g/index.pck":["application/octet-stream",50536816,["g/c-726db199e7492bf2.wasm","g/c-7b93bf55829cc71f.wasm","g/c-362976cc01328d86.wasm","g/c-64d69a462445fde0.wasm","g/c-653e5ea4a25b1320.wasm","g/c-ac55cd031baaa12e.wasm","g/c-3b676737345b674f.wasm","g/c-64fd7f6c6d3727d4.wasm","g/c-bafc9b0e72cd86c4.wasm","g/c-f4b461ca6c445dbb.wasm","g/c-15fb833ce64346d0.wasm","g/c-e7786782ea7e072b.wasm","g/c-6497faa88651fb5c.wasm","g/c-0dccf07bd6fd8f0b.wasm"]]};
 const realFetch=window.fetch.bind(window);
-// Keeps each downloaded game file on the device (Cache Storage), so the next visit loads from the phone instead of the
-// network. A file is stored under its name and the build's size, so a new version of the game downloads fresh.
+// Keeps each downloaded piece of the game on the device (Cache Storage), so the next visit loads from the device instead
+// of the network. Each piece is named after its contents: a new version of the game only downloads the pieces that
+// changed (usually the last few megabytes, where the code is), and keeps the rest.
 const CACHE="terroir-game",wanted=new Set();
-const getChunk=async(name,size)=>{
-  const key=new URL(name+"?v="+size,location.href).href;wanted.add(key);
+const getChunk=async(name)=>{
+  const key=new URL(name,location.href).href;wanted.add(key);
   let cache=null;
   try{cache=await caches.open(CACHE);const hit=await cache.match(key);if(hit)return hit}catch(e){cache=null}
   const r=await realFetch(name);
@@ -69,12 +70,12 @@ window.fetch=(input,init)=>{
   const url=typeof input==="string"?input:input.url;
   const key=Object.keys(PARTS).find(k=>url.endsWith(k));
   if(!key)return realFetch(input,init);
-  const [stem,n,size,type]=PARTS[key];
+  const [type,size,names]=PARTS[key];
   let i=0;
   const body=new ReadableStream({async pull(c){
-    if(i>=n){c.close();return}
-    const name=`g/${stem}.${String(i).padStart(2,"0")}.wasm`;i++;
-    const r=await getChunk(name,size);
+    if(i>=names.length){c.close();return}
+    const name=names[i++];
+    const r=await getChunk(name);
     if(!r.ok){c.error(new Error("Could not load "+name+" ("+r.status+")"));return}
     const rd=r.body.getReader();
     for(;;){const {done,value}=await rd.read();if(done)break;c.enqueue(value)}
@@ -83,7 +84,7 @@ window.fetch=(input,init)=>{
 };
 const fill=document.getElementById("fill"),msg=document.getElementById("msg"),load=document.getElementById("load");
 const engine=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:"g/index",experimentalVK:false,
-  fileSizes:{"g/index.pck":50533952,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
+  fileSizes:{"g/index.pck":50536816,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length){msg.textContent="This browser is missing: "+missing.join(", ");}
 else engine.startGame({
