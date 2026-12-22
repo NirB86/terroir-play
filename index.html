@@ -29,7 +29,7 @@ body{position:fixed;inset:0}
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Your browser does not support the canvas element.</canvas>
-<div id="load"><h1>Terroir</h1><div id="bar"><div id="fill"></div></div><div id="tip" hidden>For full screen: tap Share, then <b>Add to Home Screen</b>, and open Terroir from its icon.</div><div id="msg">Loading the game (about 90 MB the first time, then it is kept on this device)...</div></div>
+<div id="load"><h1>Terroir</h1><div id="bar"><div id="fill"></div></div><div id="tip" hidden>For full screen: tap Share, then <b>Add to Home Screen</b>, and open Terroir from its icon.</div><div id="msg">Loading...</div></div>
 <script>{
 // iPhone sound: the page wakes the game's sound inside a tap (iOS only allows it there), and asks to play as media
 // so the silent switch does not mute the game (Safari 17 and later).
@@ -87,7 +87,7 @@ const engine=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolation
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length){msg.textContent="This browser is missing: "+missing.join(", ");}
 else engine.startGame({
-  onProgress:(cur,total)=>{if(total>0){fill.style.width=(cur/total*100).toFixed(1)+"%";msg.textContent=`Loading the game... ${Math.round(cur/1e6)} of ${Math.round(total/1e6)} MB`}},
+  onProgress:(cur,total)=>{if(total>0){fill.style.width=(cur/total*100).toFixed(1)+"%";msg.textContent="Loading..."}},
 }).then(()=>{load.hidden=true;tidyCache()},err=>{msg.textContent="The game could not start: "+(err&&err.message||err);console.error(err)});
 }</script>
 
