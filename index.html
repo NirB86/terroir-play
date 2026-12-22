@@ -49,7 +49,7 @@ document.addEventListener("dblclick",stop,{passive:false});
 }</script>
 <script src="g/index.js"></script>
 <script>{
-const PARTS={"g/index.wasm":["application/wasm",39514754,["g/c-ece1513571580fd4.wasm","g/c-91f5e078bb6a61fa.wasm","g/c-ab133b0bb3f32460.wasm","g/c-88b47158eff56db7.wasm","g/c-e159333254169991.wasm","g/c-829bc59950612206.wasm","g/c-2100b39a8c71f53e.wasm","g/c-e97335d8a60c58e9.wasm","g/c-40f49975dc2cd10d.wasm"]],"g/index.pck":["application/octet-stream",50539888,["g/c-0c9bd3d92966d82f.wasm","g/c-ad935085b34d1a48.wasm","g/c-3c6152a5c978ee95.wasm","g/c-5748675cecf24bd6.wasm","g/c-ea10553888d487f6.wasm","g/c-65325ac45b8e0802.wasm","g/c-3f17ba358501b562.wasm","g/c-877a8d515bd58ca0.wasm","g/c-e6d19c3a51177524.wasm","g/c-04d652bf3a3b3f17.wasm","g/c-c1fd6b47d54490e1.wasm","g/c-cf14424f114a7148.wasm","g/c-b415d12ffae8b9df.wasm","g/c-21a307169cd23618.wasm","g/c-97feaa3dcff058e2.wasm","g/c-f6a249a3b407d9b3.wasm","g/c-5438be7943c666c2.wasm"]]};
+const PARTS={"g/index.wasm":["application/wasm",39514754,["g/c-ece1513571580fd4.wasm","g/c-91f5e078bb6a61fa.wasm","g/c-ab133b0bb3f32460.wasm","g/c-88b47158eff56db7.wasm","g/c-e159333254169991.wasm","g/c-829bc59950612206.wasm","g/c-2100b39a8c71f53e.wasm","g/c-e97335d8a60c58e9.wasm","g/c-40f49975dc2cd10d.wasm"]],"g/index.pck":["application/octet-stream",65705112,["g/c-22735ec77a33acfe.wasm","g/c-0220467ba9781af3.wasm","g/c-0f8b067516ecb486.wasm","g/c-ba873922c28be23b.wasm","g/c-382c51f02f64313a.wasm","g/c-12c75b0ff0933e1d.wasm","g/c-02971734ba4d72d0.wasm","g/c-410b5a34aaae964b.wasm","g/c-70e729b74913e2b2.wasm","g/c-8e9cbfa24c614470.wasm","g/c-35057cba4d13ed72.wasm","g/c-04d652bf3a3b3f17.wasm","g/c-2cc7865c598c49ae.wasm","g/c-7d1782d56dde71af.wasm","g/c-bd2b131c6059614b.wasm","g/c-93a28d1fba2e867c.wasm","g/c-2a29aed9d9c34c59.wasm","g/c-3e2c23aa5a6499ae.wasm","g/c-1c5d973a05bcf5ab.wasm","g/c-23840c7205ad87de.wasm","g/c-a477cb10c4b812f9.wasm","g/c-32165b6411309bbd.wasm"]]};
 const realFetch=window.fetch.bind(window);
 // Keeps each downloaded piece of the game on the device (Cache Storage), so the next visit loads from the device instead
 // of the network. Each piece is named after its contents: a new version of the game only downloads the pieces that
@@ -84,7 +84,7 @@ window.fetch=(input,init)=>{
 };
 const fill=document.getElementById("fill"),msg=document.getElementById("msg"),load=document.getElementById("load");
 const engine=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:"g/index",experimentalVK:false,
-  fileSizes:{"g/index.pck":50539888,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
+  fileSizes:{"g/index.pck":65705112,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length){msg.textContent="This browser is missing: "+missing.join(", ");}
 else engine.startGame({
