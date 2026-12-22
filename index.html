@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Terroir">
+<meta name="theme-color" content="#1b1410">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Terroir</title>
+<meta name="description" content="The playable browser version of Terroir, a wine estate strategy game. You plant vineyards, tend vines through the seasons, harvest, make and sell wine, and work through chapters toward a top-quality wine. It runs full window in the browser like a desktop game.">
+<style>
+html,body{height:100%;margin:0;background:#1a241a;overflow:hidden}
+[hidden]{display:none!important}
+#canvas{display:block;width:100%;height:100%;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#efe6d2;font:16px/1.4 system-ui,sans-serif;background:#1a241a;padding:16px;text-align:center}
+#load h1{font:700 36px/1.1 Georgia,serif;margin:0}
+#bar{width:min(360px,80vw);height:8px;background:#3a4a3a;border-radius:4px;overflow:hidden}
+#fill{height:100%;width:0;background:#c9a646}
+#msg{font-size:14px;color:#c7bfae;max-width:40em}
+
+#tip{font-size:15px;color:#e8b64f;max-width:24em}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Your browser does not support the canvas element.</canvas>
+<div id="load"><h1>Terroir</h1><div id="bar"><div id="fill"></div></div><div id="tip" hidden>For full screen: tap Share, then <b>Add to Home Screen</b>, and open Terroir from its icon.</div><div id="msg">Loading the game (about 90 MB the first time, then it is kept on this device)...</div></div>
+<script>{
+// iPhone sound: the page wakes the game's sound inside a tap (iOS only allows it there), and asks to play as media
+// so the silent switch does not mute the game (Safari 17 and later).
+const ctxs=[];const AC=window.AudioContext||window.webkitAudioContext;
+if(AC){const W=function(...a){const c=new AC(...a);ctxs.push(c);return c};W.prototype=AC.prototype;window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W}
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+const wake=()=>{for(const c of ctxs){if(c.state!=="running"){try{c.resume()}catch(e){}}try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}};
+for(const t of ["touchend","click","keydown"])document.addEventListener(t,wake,true);
+}</script>
+<script src="g/index.js"></script>
+<script>{
+const PARTS={"g/index.wasm":["wasm",4,39514754,"application/wasm"],"g/index.pck":["pck",4,49915936,"application/octet-stream"]};
+const realFetch=window.fetch.bind(window);
+// Keeps each downloaded game file on the device (Cache Storage), so the next visit loads from the phone instead of the
+// network. A file is stored under its name and the build's size, so a new version of the game downloads fresh.
+const CACHE="terroir-game",wanted=new Set();
+const getChunk=async(name,size)=>{
+  const key=new URL(name+"?v="+size,location.href).href;wanted.add(key);
+  let cache=null;
+  try{cache=await caches.open(CACHE);const hit=await cache.match(key);if(hit)return hit}catch(e){cache=null}
+  const r=await realFetch(name);
+  if(!r.ok||!cache)return r;
+  const buf=await r.arrayBuffer();
+  try{await cache.put(key,new Response(buf,{headers:{"Content-Type":"application/wasm"}}))}catch(e){}
+  return new Response(buf);
+};
+const tidyCache=async()=>{try{const c=await caches.open(CACHE);for(const k of await c.keys())if(!wanted.has(k.url))c.delete(k)}catch(e){}};
+window.fetch=(input,init)=>{
+  const url=typeof input==="string"?input:input.url;
+  const key=Object.keys(PARTS).find(k=>url.endsWith(k));
+  if(!key)return realFetch(input,init);
+  const [stem,n,size,type]=PARTS[key];
+  let i=0;
+  const body=new ReadableStream({async pull(c){
+    if(i>=n){c.close();return}
+    const name=`g/${stem}.${String(i).padStart(2,"0")}.wasm`;i++;
+    const r=await getChunk(name,size);
+    if(!r.ok){c.error(new Error("Could not load "+name+" ("+r.status+")"));return}
+    const rd=r.body.getReader();
+    for(;;){const {done,value}=await rd.read();if(done)break;c.enqueue(value)}
+  }});
+  return Promise.resolve(new Response(body,{status:200,headers:{"Content-Type":type,"Content-Length":String(size)}}));
+};
+const fill=document.getElementById("fill"),msg=document.getElementById("msg"),load=document.getElementById("load");
+const engine=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:"g/index",experimentalVK:false,
+  fileSizes:{"g/index.pck":49915936,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
+const missing=Engine.getMissingFeatures({threads:false});
+if(missing.length){msg.textContent="This browser is missing: "+missing.join(", ");}
+else engine.startGame({
+  onProgress:(cur,total)=>{if(total>0){fill.style.width=(cur/total*100).toFixed(1)+"%";msg.textContent=`Loading the game... ${Math.round(cur/1e6)} of ${Math.round(total/1e6)} MB`}},
+}).then(()=>{load.hidden=true;tidyCache()},err=>{msg.textContent="The game could not start: "+(err&&err.message||err);console.error(err)});
+}</script>
+
+<script>{
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+if(ios&&!standalone)document.getElementById("tip").hidden=false;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}</script>
+</body>
+</html>
