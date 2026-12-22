@@ -49,7 +49,7 @@ document.addEventListener("dblclick",stop,{passive:false});
 }</script>
 <script src="g/index.js"></script>
 <script>{
-const PARTS={"g/index.wasm":["wasm",4,39514754,"application/wasm"],"g/index.pck":["pck",4,49917760,"application/octet-stream"]};
+const PARTS={"g/index.wasm":["wasm",4,39514754,"application/wasm"],"g/index.pck":["pck",4,50478820,"application/octet-stream"]};
 const realFetch=window.fetch.bind(window);
 // Keeps each downloaded game file on the device (Cache Storage), so the next visit loads from the phone instead of the
 // network. A file is stored under its name and the build's size, so a new version of the game downloads fresh.
@@ -83,7 +83,7 @@ window.fetch=(input,init)=>{
 };
 const fill=document.getElementById("fill"),msg=document.getElementById("msg"),load=document.getElementById("load");
 const engine=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:"g/index",experimentalVK:false,
-  fileSizes:{"g/index.pck":49917760,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
+  fileSizes:{"g/index.pck":50478820,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length){msg.textContent="This browser is missing: "+missing.join(", ");}
 else engine.startGame({
