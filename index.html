@@ -49,7 +49,7 @@ document.addEventListener("dblclick",stop,{passive:false});
 }</script>
 <script src="g/index.js"></script>
 <script>{
-const PARTS={"g/index.wasm":["application/wasm",39514754,["g/c-cf576e8690486468.wasm","g/c-e8c68ee0bdd2d8d8.wasm","g/c-03276f5f40301f2d.wasm","g/c-d7a591a1cada773d.wasm","g/c-2c3bba510c0aba77.wasm","g/c-ceb6340a2c3e6448.wasm","g/c-7e8f6bac009b6e94.wasm","g/c-f65e41594ed4e0f8.wasm","g/c-7651849ef1fbbeb7.wasm","g/c-b98c299ca20384d1.wasm"]],"g/index.pck":["application/octet-stream",50539840,["g/c-8541ba973e015999.wasm","g/c-7b93bf55829cc71f.wasm","g/c-362976cc01328d86.wasm","g/c-64d69a462445fde0.wasm","g/c-653e5ea4a25b1320.wasm","g/c-ac55cd031baaa12e.wasm","g/c-3b676737345b674f.wasm","g/c-64fd7f6c6d3727d4.wasm","g/c-bafc9b0e72cd86c4.wasm","g/c-f4b461ca6c445dbb.wasm","g/c-15fb833ce64346d0.wasm","g/c-e7786782ea7e072b.wasm","g/c-6497faa88651fb5c.wasm","g/c-17f4bf580c11427b.wasm"]]};
+const PARTS={"g/index.wasm":["application/wasm",39514754,["g/c-cf576e8690486468.wasm","g/c-e8c68ee0bdd2d8d8.wasm","g/c-03276f5f40301f2d.wasm","g/c-d7a591a1cada773d.wasm","g/c-2c3bba510c0aba77.wasm","g/c-ceb6340a2c3e6448.wasm","g/c-7e8f6bac009b6e94.wasm","g/c-f65e41594ed4e0f8.wasm","g/c-7651849ef1fbbeb7.wasm","g/c-b98c299ca20384d1.wasm"]],"g/index.pck":["application/octet-stream",50539888,["g/c-0c9bd3d92966d82f.wasm","g/c-7b93bf55829cc71f.wasm","g/c-25636719672ca86b.wasm","g/c-0d15c6b93a3ef2b7.wasm","g/c-1eb4944c08593055.wasm","g/c-b9674bbfd9ebaa90.wasm","g/c-35c00f0f9b96bd4a.wasm","g/c-7eabbfc91346c202.wasm","g/c-44e34a07ab043524.wasm","g/c-f7d719a39af375ff.wasm","g/c-051875f58f01b07d.wasm","g/c-98d7da902172163a.wasm","g/c-e19375c5df7bff52.wasm","g/c-6579e14343d415ce.wasm"]]};
 const realFetch=window.fetch.bind(window);
 // Keeps each downloaded piece of the game on the device (Cache Storage), so the next visit loads from the device instead
 // of the network. Each piece is named after its contents: a new version of the game only downloads the pieces that
@@ -84,7 +84,7 @@ window.fetch=(input,init)=>{
 };
 const fill=document.getElementById("fill"),msg=document.getElementById("msg"),load=document.getElementById("load");
 const engine=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:"g/index",experimentalVK:false,
-  fileSizes:{"g/index.pck":50539840,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
+  fileSizes:{"g/index.pck":50539888,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length){msg.textContent="This browser is missing: "+missing.join(", ");}
 else engine.startGame({
