@@ -49,7 +49,7 @@ document.addEventListener("dblclick",stop,{passive:false});
 }</script>
 <script src="g/index.js"></script>
 <script>{
-const PARTS={"g/index.wasm":["application/wasm",39514754,["g/c-ece1513571580fd4.wasm","g/c-91f5e078bb6a61fa.wasm","g/c-ab133b0bb3f32460.wasm","g/c-88b47158eff56db7.wasm","g/c-e159333254169991.wasm","g/c-829bc59950612206.wasm","g/c-2100b39a8c71f53e.wasm","g/c-e97335d8a60c58e9.wasm","g/c-40f49975dc2cd10d.wasm"]],"g/index.pck":["application/octet-stream",80162412,["g/c-f06a865686b10fdb.wasm","g/c-0220467ba9781af3.wasm","g/c-0f8b067516ecb486.wasm","g/c-ba873922c28be23b.wasm","g/c-382c51f02f64313a.wasm","g/c-12c75b0ff0933e1d.wasm","g/c-366ad19238730269.wasm","g/c-0513fe6c503c1161.wasm","g/c-bc4c7d0afd0a6730.wasm","g/c-2fc6146d840ae979.wasm","g/c-a1fda8a1ce8fe597.wasm","g/c-b2bcb69ea0d178e5.wasm","g/c-35057cba4d13ed72.wasm","g/c-e4a109d3ee038797.wasm","g/c-c9d87f3bd913455d.wasm","g/c-2cc7865c598c49ae.wasm","g/c-7d1782d56dde71af.wasm","g/c-accde0029c5bfb2b.wasm","g/c-51a6f78c3f18408d.wasm","g/c-0e6d249bf1b8ae36.wasm","g/c-94c899d08559bc56.wasm","g/c-6eb83712eceb816c.wasm","g/c-10a9912407772d9e.wasm","g/c-1c5d973a05bcf5ab.wasm","g/c-927ccb8de6eafe9d.wasm","g/c-13ef309add43bfd0.wasm","g/c-3db965ee33aaf380.wasm","g/c-7e8b0e18556721d1.wasm","g/c-2fcea9b674277c16.wasm"]]};
+const PARTS={"g/index.wasm":["application/wasm",39514754,["g/c-ece1513571580fd4.wasm","g/c-91f5e078bb6a61fa.wasm","g/c-ab133b0bb3f32460.wasm","g/c-88b47158eff56db7.wasm","g/c-e159333254169991.wasm","g/c-829bc59950612206.wasm","g/c-2100b39a8c71f53e.wasm","g/c-e97335d8a60c58e9.wasm","g/c-40f49975dc2cd10d.wasm"]],"g/index.pck":["application/octet-stream",56623452,["g/c-4c2491c9c8e992a5.wasm","g/c-0220467ba9781af3.wasm","g/c-0f8b067516ecb486.wasm","g/c-ba873922c28be23b.wasm","g/c-382c51f02f64313a.wasm","g/c-12c75b0ff0933e1d.wasm","g/c-4585b8b941b9e99f.wasm","g/c-e79808ec33b4d0ee.wasm","g/c-5c9d0e68ba5afe64.wasm","g/c-28c7ef4babdc1dfe.wasm","g/c-518443f6f029d6e4.wasm","g/c-8eb2bb892da763f4.wasm","g/c-88ee5013d9a56b0e.wasm","g/c-7ce56b9de8f11e7c.wasm","g/c-2ee465ce1523e37f.wasm","g/c-853214088e6e84f8.wasm","g/c-d01d3c858d638d88.wasm"]]};
 const realFetch=window.fetch.bind(window);
 // Keeps each downloaded piece of the game on the device (Cache Storage), so the next visit loads from the device instead
 // of the network. Each piece is named after its contents: a new version of the game only downloads the pieces that
@@ -84,7 +84,7 @@ window.fetch=(input,init)=>{
 };
 const fill=document.getElementById("fill"),msg=document.getElementById("msg"),load=document.getElementById("load");
 const engine=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:"g/index",experimentalVK:false,
-  fileSizes:{"g/index.pck":80162412,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
+  fileSizes:{"g/index.pck":56623452,"g/index.wasm":39514754},focusCanvas:true,gdextensionLibs:[],emscriptenPoolSize:8,godotPoolSize:4});
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length){msg.textContent="This browser is missing: "+missing.join(", ");}
 else engine.startGame({
