@@ -5,7 +5,7 @@ self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin || /\/g\/(c-[0-9a-f]+\.wasm$|m\/)/.test(url.pathname)) return;
+  if (e.request.method !== "GET" || url.origin !== location.origin || /\/g\/(c-[0-9a-f]+\.wasm$|[mp]\/)/.test(url.pathname)) return;
   e.respondWith(fetch(e.request).then(r => {
     if (r.ok) { const c = r.clone(); caches.open(CACHE).then(cache => cache.put(e.request, c)); }
     return r;
