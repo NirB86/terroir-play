@@ -1,6 +1,6 @@
 {
-  "name": "Terroir",
-  "short_name": "Terroir",
+  "name": "Grand Vin",
+  "short_name": "Grand Vin",
   "description": "A wine estate game: plant vines, tend them through the seasons, harvest and sell.",
   "start_url": "./",
   "scope": "./",
