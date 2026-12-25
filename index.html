@@ -25,14 +25,24 @@ body{position:fixed;inset:0}
 #msg{font-size:14px;color:#c7bfae;max-width:40em}
 
 #tip{font-size:15px;color:#e8b64f;max-width:24em}
-#film{position:fixed;inset:0;z-index:20;background:#000;opacity:1;transition:opacity .45s;touch-action:none}
+#film{--t:env(safe-area-inset-top);--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);position:fixed;inset:0;z-index:20;background:#000;opacity:1;transition:opacity .45s;touch-action:none}
 #film.out{opacity:0;pointer-events:none}
+#fstage{position:absolute;left:50%;top:50%;width:100vw;height:100vh;height:100dvh;transform:translate(-50%,-50%)}
+#film.turn #fstage{width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
 #film video{width:100%;height:100%;object-fit:contain;display:block}
 #film.fill video{object-fit:cover}
-#film button{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));min-height:46px;padding:0 20px;border-radius:23px;border:1px solid rgba(240,231,212,.45);background:rgba(27,20,16,.72);color:#f0e7d4;font:600 16px system-ui,sans-serif;cursor:pointer}
+#film button{position:absolute;top:calc(18px + var(--t));z-index:2;min-height:46px;padding:0 20px;border-radius:23px;border:1px solid rgba(240,231,212,.45);background:rgba(27,20,16,.72);color:#f0e7d4;font:600 16px system-ui,sans-serif;cursor:pointer}
 #film button:focus-visible{outline:3px solid #e8b64f;outline-offset:2px}
-#fskip{right:calc(18px + env(safe-area-inset-right))}
-#film #fplay{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);min-height:58px;padding:0 30px;font-size:19px;border-color:#c9a646;background:rgba(27,20,16,.86)}
+#film.turn{--t:env(safe-area-inset-right);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom)}
+#fskip{right:calc(18px + var(--r))}
+#fcard{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(circle at 50% 45%,#2c3a26,#14100d 75%);color:#f0e7d4;font:500 17px system-ui,sans-serif;opacity:1;transition:opacity .4s;pointer-events:none}
+#film.turn #fcard{display:flex}
+#film.on #fcard{opacity:0}
+#fcard img{width:78vw;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#fcard span{display:flex;align-items:center;gap:12px}
+#fcard i{width:15px;height:26px;border:2px solid #c9a646;border-radius:4px;animation:fturn 1.6s ease-in-out infinite}
+@keyframes fturn{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
+#fsound{left:calc(18px + var(--l))}
 </style>
 </head>
 <body>
@@ -57,8 +67,8 @@ document.addEventListener("dblclick",stop,{passive:false});
 }</script>
 <script>{
 // The opening film. A new player sees it once, while the game downloads behind it; the game's menu can show it again.
-// There is a wide film and a tall one, so it fills a phone held either way.
-const KEY="grandvin-opening";
+// It opens on the logo and plays by itself. It is always the wide film: on a phone held upright it lies along the screen.
+const KEY="grandvin-opening-2";
 let box=null,done=null,loaded;
 // the game's own download waits until the film has enough to play without stopping
 window.openingLoaded=new Promise(r=>{loaded=r});
@@ -75,22 +85,27 @@ window.playOpening=(first)=>new Promise(res=>{
   try{localStorage.setItem(KEY,"1")}catch(e){}
   done=()=>{const c=document.getElementById("canvas");if(!first&&c)c.focus();res()};
   box=document.createElement("div");box.id="film";box.setAttribute("role","dialog");box.setAttribute("aria-label","Opening film");
-  const tall=innerHeight>innerWidth;
-  box.innerHTML='<video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><button id="fplay" hidden>\u25B6\u2002Begin</button><button id="fskip">Skip</button>';
+  box.innerHTML='<div id="fstage"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><button id="fsound" hidden>Tap for sound</button><button id="fskip">Skip</button></div><div id="fcard"><img src="g/v/label-93a811b49924.jpg" alt="Grand Vin"><span><i></i>Turn your phone</span></div>';
   document.body.appendChild(box);
-  const v=box.querySelector("video"),go=box.querySelector("#fplay"),b=box;
-  // fill the screen when that only trims a little (never the captions); otherwise show the whole picture
-  const fit=()=>{const r=innerWidth/innerHeight,f=tall?9/16:16/9;b.classList.toggle("fill",tall?Math.max(r/f,f/r)<1.35:Math.max(r/f,f/r)<1.1)};
+  const v=box.querySelector("video"),snd=box.querySelector("#fsound"),b=box;
+  // turning the phone turns the film with it, without a break. It fills the screen when that only trims a little.
+  const fit=()=>{const turn=innerHeight>innerWidth&&matchMedia("(pointer:coarse)").matches,r=turn?innerHeight/innerWidth:innerWidth/innerHeight,f=16/9;
+    b.classList.toggle("turn",turn);b.classList.toggle("fill",Math.max(r/f,f/r)<1.1)};
   fit();addEventListener("resize",fit);
-  v.poster=tall?"g/v/tall-6a7579eb97da.jpg":"g/v/wide-ba47b045db80.jpg";v.src=tall?"g/v/tall-68e49367c153.mp4":"g/v/wide-baa7adfcd86b.mp4";
-  v.oncanplaythrough=loaded;v.onended=end;v.onerror=()=>{if(box===b)end()};
+  v.poster="g/v/wide-f7fc32376784.jpg";v.src="g/v/wide-37604f10b565.mp4";
+  // held upright, the logo stands upright over the film's own logo, with a hint to turn the phone; then the film begins
+  v.ontimeupdate=()=>{if(v.currentTime>2.2)b.classList.add("on")};
+  v.oncanplaythrough=loaded;v.onended=()=>{removeEventListener("resize",fit);if(box===b)end()};v.onerror=()=>{if(box===b)end()};
   for(const t of ["pointerdown","mousedown","touchstart","touchend","click"])b.addEventListener(t,e=>e.stopPropagation());
   b.querySelector("#fskip").onclick=end;
-  // browsers only allow sound after a tap: then the film waits for one, because the music is half of it
-  const start=()=>{go.hidden=true;v.muted=false;v.play().catch(()=>{go.hidden=false})};
-  go.onclick=start;start();
+  // It starts by itself, with sound where the browser allows it. Most browsers want a tap before any sound: there it plays
+  // silently, and the first tap anywhere turns the sound on. If it may not play at all, the logo stays a moment and the game comes.
+  const unmute=()=>{if(box===b&&!snd.hidden){snd.hidden=true;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}};
+  b.addEventListener("click",unmute);
+  v.play().catch(e=>{if(box!==b)return;v.muted=true;snd.hidden=false;
+    v.play().catch(()=>{snd.hidden=true;setTimeout(()=>{if(box===b&&v.paused)end()},3000)})});
   addEventListener("keydown",function k(e){if(box!==b){removeEventListener("keydown",k,true);return}
-    if(["Escape"," ","Enter"].includes(e.key)&&!(e.target&&e.target.closest&&e.target.closest("#film button"))){e.preventDefault();e.stopPropagation();if(!go.hidden&&e.key!=="Escape")start();else end()}},true);
+    if(["Escape"," ","Enter"].includes(e.key)&&!(e.target&&e.target.closest&&e.target.closest("#film button"))){e.preventDefault();e.stopPropagation();if(!snd.hidden&&e.key!=="Escape")unmute();else end()}},true);
 });
 let seen=true;try{seen=!!localStorage.getItem(KEY)}catch(e){}
 window.openingDone=seen||new URLSearchParams(location.search).has("nofilm")?Promise.resolve():window.playOpening(true);
