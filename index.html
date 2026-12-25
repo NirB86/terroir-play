@@ -35,8 +35,10 @@ body{position:fixed;inset:0}
 #film button:focus-visible{outline:3px solid #e8b64f;outline-offset:2px}
 #film.turn{--t:env(safe-area-inset-right);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom)}
 #fskip{right:calc(18px + var(--r))}
-#film #fsound{background:#c9a646;border-color:#c9a646;color:#1b1410}
-#fsound{left:calc(18px + var(--l))}
+#film #fstart{top:auto;bottom:max(6px,1.6vmin);left:50%;transform:translateX(-50%);min-height:46px;padding:0 30px;background:#c9a646;border-color:#c9a646;color:#1b1410;font-size:18px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.55);animation:fbeat 1.8s ease-in-out infinite}
+#film #fstart[hidden]{display:none}
+@keyframes fbeat{50%{transform:translateX(-50%) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#film #fstart{animation:none}}
 
 #gvsafe{position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden}
 .gvturn body{background:#1b1410}
@@ -103,7 +105,7 @@ document.addEventListener("dblclick",stop,{passive:false});
 }</script>
 <script>{
 // The opening film. It plays each time the game is opened, while the game loads behind it; Skip ends it, and the game's menu can show it again.
-// It opens on the logo and plays by itself. It is always the wide film: on a phone held upright it lies along the screen.
+// It opens on the logo. It is always the wide film: on a phone held upright it lies along the screen.
 let box=null,done=null,loaded;
 // the game's own download waits until the film has enough to play without stopping
 window.openingLoaded=new Promise(r=>{loaded=r});
@@ -119,9 +121,9 @@ window.playOpening=(first)=>new Promise(res=>{
   if(window.gameSound)window.gameSound(false);
   done=()=>{const c=document.getElementById("canvas");if(!first&&c)c.focus();res()};
   box=document.createElement("div");box.id="film";box.setAttribute("role","dialog");box.setAttribute("aria-label","Opening film");
-  box.innerHTML='<div id="fstage"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><button id="fsound" hidden>Tap for sound</button><button id="fskip">Skip</button></div>';
+  box.innerHTML='<div id="fstage"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><button id="fstart" hidden></button><button id="fskip">Skip</button></div>';
   document.body.appendChild(box);
-  const v=box.querySelector("video"),snd=box.querySelector("#fsound"),b=box;
+  const v=box.querySelector("video"),go=box.querySelector("#fstart"),b=box;
   // turning the phone turns the film with it, without a break. It fills the screen when that only trims a little.
   const fit=()=>{const turn=innerHeight>innerWidth&&matchMedia("(pointer:coarse)").matches,r=turn?innerHeight/innerWidth:innerWidth/innerHeight,f=16/9;
     b.classList.toggle("turn",turn);b.classList.toggle("fill",Math.max(r/f,f/r)<1.1)};
@@ -130,15 +132,15 @@ window.playOpening=(first)=>new Promise(res=>{
   v.oncanplaythrough=loaded;v.onended=()=>{removeEventListener("resize",fit);if(box===b)end()};v.onerror=()=>{if(box===b)end()};
   for(const t of ["pointerdown","mousedown","touchstart","touchend","click"])b.addEventListener(t,e=>e.stopPropagation());
   b.querySelector("#fskip").onclick=end;
-  // It starts by itself, with sound where the browser allows it. Most browsers want a tap before any sound: there it plays
-  // silently, and the first tap anywhere turns the sound on. If it may not play at all, the logo stays a moment and the game comes.
-  // A tap in the first scene starts that scene again, so its voice and music are heard from the beginning.
-  const unmute=()=>{if(box===b&&!snd.hidden){snd.hidden=true;v.muted=false;if(v.currentTime>2.7&&v.currentTime<11)v.currentTime=2.5;v.play().catch(()=>{v.muted=true;snd.hidden=false;v.play().catch(()=>{})})}};
-  for(const t of ["touchend","click"])b.addEventListener(t,e=>{if(e.target.id!=="fskip")unmute()});
-  v.play().catch(e=>{if(box!==b)return;v.muted=true;snd.hidden=false;
-    v.play().catch(()=>{snd.hidden=true;setTimeout(()=>{if(box===b&&v.paused)end()},3000)})});
+  // It starts by itself where the browser allows sound. Most want one tap first: there the logo waits for it, and the film
+  // then plays with its sound from the first second. A tap anywhere will do.
+  go.textContent=matchMedia("(pointer:coarse)").matches?"Tap to start":"Click to start";
+  const start=()=>{if(box!==b||go.hidden)return;go.hidden=true;
+    v.play().catch(()=>{if(box!==b)return;v.muted=true;v.play().catch(()=>{if(box===b)end()})})};
+  for(const t of ["touchend","click"])b.addEventListener(t,e=>{if(e.target.id!=="fskip")start()});
+  v.play().catch(()=>{if(box!==b)return;go.hidden=false;setTimeout(loaded,1500)});  // the game loads while the logo waits
   addEventListener("keydown",function k(e){if(box!==b){removeEventListener("keydown",k,true);return}
-    if(["Escape"," ","Enter"].includes(e.key)&&!(e.target&&e.target.closest&&e.target.closest("#film button"))){e.preventDefault();e.stopPropagation();if(!snd.hidden&&e.key!=="Escape")unmute();else end()}},true);
+    if(["Escape"," ","Enter"].includes(e.key)&&!(e.target&&e.target.closest&&e.target.closest("#film button"))){e.preventDefault();e.stopPropagation();if(!go.hidden&&e.key!=="Escape")start();else end()}},true);
 });
 window.openingDone=new URLSearchParams(location.search).has("nofilm")?Promise.resolve():window.playOpening(true);
 }</script>
