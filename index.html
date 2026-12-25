@@ -35,16 +35,7 @@ body{position:fixed;inset:0}
 #film button:focus-visible{outline:3px solid #e8b64f;outline-offset:2px}
 #film.turn{--t:env(safe-area-inset-right);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom)}
 #fskip{right:calc(18px + var(--r))}
-#fcard{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(circle at 50% 45%,#2c3a26,#14100d 75%);color:#f0e7d4;font:500 17px system-ui,sans-serif;opacity:1;transition:opacity .4s;pointer-events:none}
-#film.turn #fcard{display:flex}
-#film.on #fcard{opacity:0}
-#fcard img{width:78vw;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-#fcard span{display:flex;align-items:center;gap:12px}
-#fcard i{width:15px;height:26px;border:2px solid #c9a646;border-radius:4px;animation:fturn 1.6s ease-in-out infinite}
-@keyframes fturn{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
 #film #fsound{background:#c9a646;border-color:#c9a646;color:#1b1410}
-#fcard b{display:none;padding:12px 24px;border-radius:24px;background:#c9a646;color:#1b1410;font-weight:600}
-#film.hush #fcard b{display:block}
 #fsound{left:calc(18px + var(--l))}
 
 #gvsafe{position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden}
@@ -128,7 +119,7 @@ window.playOpening=(first)=>new Promise(res=>{
   if(window.gameSound)window.gameSound(false);
   done=()=>{const c=document.getElementById("canvas");if(!first&&c)c.focus();res()};
   box=document.createElement("div");box.id="film";box.setAttribute("role","dialog");box.setAttribute("aria-label","Opening film");
-  box.innerHTML='<div id="fstage"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><button id="fsound" hidden>Tap for sound</button><button id="fskip">Skip</button></div><div id="fcard"><img src="g/v/label-93a811b49924.jpg" alt="Grand Vin"><b>Tap for sound</b><span><i></i>Turn your phone</span></div>';
+  box.innerHTML='<div id="fstage"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><button id="fsound" hidden>Tap for sound</button><button id="fskip">Skip</button></div>';
   document.body.appendChild(box);
   const v=box.querySelector("video"),snd=box.querySelector("#fsound"),b=box;
   // turning the phone turns the film with it, without a break. It fills the screen when that only trims a little.
@@ -136,17 +127,15 @@ window.playOpening=(first)=>new Promise(res=>{
     b.classList.toggle("turn",turn);b.classList.toggle("fill",Math.max(r/f,f/r)<1.1)};
   fit();addEventListener("resize",fit);
   v.poster="g/v/wide-f7fc32376784.jpg";v.src="g/v/wide-37604f10b565.mp4";
-  // held upright, the logo stands upright over the film's own logo, with a hint to turn the phone; then the film begins
-  v.ontimeupdate=()=>{if(v.currentTime>2.2)b.classList.add("on")};
   v.oncanplaythrough=loaded;v.onended=()=>{removeEventListener("resize",fit);if(box===b)end()};v.onerror=()=>{if(box===b)end()};
   for(const t of ["pointerdown","mousedown","touchstart","touchend","click"])b.addEventListener(t,e=>e.stopPropagation());
   b.querySelector("#fskip").onclick=end;
   // It starts by itself, with sound where the browser allows it. Most browsers want a tap before any sound: there it plays
   // silently, and the first tap anywhere turns the sound on. If it may not play at all, the logo stays a moment and the game comes.
   // A tap in the first scene starts that scene again, so its voice and music are heard from the beginning.
-  const unmute=()=>{if(box===b&&!snd.hidden){snd.hidden=true;b.classList.remove("hush");v.muted=false;if(v.currentTime>2.7&&v.currentTime<11)v.currentTime=2.5;v.play().catch(()=>{v.muted=true;snd.hidden=false;b.classList.add("hush");v.play().catch(()=>{})})}};
+  const unmute=()=>{if(box===b&&!snd.hidden){snd.hidden=true;v.muted=false;if(v.currentTime>2.7&&v.currentTime<11)v.currentTime=2.5;v.play().catch(()=>{v.muted=true;snd.hidden=false;v.play().catch(()=>{})})}};
   for(const t of ["touchend","click"])b.addEventListener(t,e=>{if(e.target.id!=="fskip")unmute()});
-  v.play().catch(e=>{if(box!==b)return;v.muted=true;snd.hidden=false;b.classList.add("hush");
+  v.play().catch(e=>{if(box!==b)return;v.muted=true;snd.hidden=false;
     v.play().catch(()=>{snd.hidden=true;setTimeout(()=>{if(box===b&&v.paused)end()},3000)})});
   addEventListener("keydown",function k(e){if(box!==b){removeEventListener("keydown",k,true);return}
     if(["Escape"," ","Enter"].includes(e.key)&&!(e.target&&e.target.closest&&e.target.closest("#film button"))){e.preventDefault();e.stopPropagation();if(!snd.hidden&&e.key!=="Escape")unmute();else end()}},true);
